@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Crop & Scheme Advisor</title>
+    <style>
+        /* --- GLOBAL STYLES --- */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #2c5364, #203a43, #0f2027);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 850px;
+            max-width: 95%;
+            margin: 40px auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2cff88;
+            margin-bottom: 30px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .card {
+            background: #1b2b34;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .section-title {
+            color: #2cff88;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        label { display: block; margin-bottom: 8px; color: #ccc; font-weight: 500; }
+        
+        input {
+            width: 100%; padding: 12px; border: 1px solid #2c3e50;
+            border-radius: 6px; background: #253945; color: white;
+            box-sizing: border-box;
+            color: white;
+        }
+        input:focus { outline: none; border-color: #2cff88; background: #2e4655; }
+
+        .btn-predict {
+            width: 100%; padding: 15px; background: #2cff88; color: #0f2027;
+            border: none; border-radius: 8px; font-size: 1.1em; font-weight: bold;
+            cursor: pointer; margin-top: 25px; transition: 0.2s;
+        }
+        .btn-predict:hover { background: #23cc6d; transform: translateY(-2px); }
+
+        /* --- RESULT STYLES --- */
+        .result-box {
+            text-align: center; border-top: 1px solid #444; padding-top: 20px;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .crop-name { font-size: 3em; color: #2cff88; margin: 10px 0; }
+
+        /* --- SCHEME RESULT STYLES --- */
+        #schemeResults {
+            margin-top: 30px;
+        }
+        
+        .scheme-result-item {
+            background: rgba(52, 152, 219, 0.1);
+            border: 1px solid #3498db;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            margin: 20px auto;
+            max-width: 700px;
+        }
+
+        .scheme-result-item h3 { color: #3498db; margin-top: 0; }
+        .scheme-result-item a { color: #3498db; font-weight: bold; text-decoration: none; }
+        .scheme-result-item a:hover { text-decoration: underline; }
+
+        .btn-profit {
+            display: inline-flex; align-items: center; justify-content: center;
+            margin-top: 20px; background: #ffcc00; color: #000;
+            padding: 14px 40px; text-decoration: none; border-radius: 50px;
+            font-weight: bold; font-size: 1.1em;
+            box-shadow: 0 4px 15px rgba(255, 204, 0, 0.3); transition: 0.3s;
+        }
+        .btn-profit:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(255, 204, 0, 0.5); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌱 Smart Crop & Scheme Advisor</h1>
+
+    <div class="card">
+        <form action="/predict" method="post">
+            
+            <div class="section-title">1. Soil & Environment Data</div>
+            <div class="form-grid">
+                <div>
+                    <label>Nitrogen (N)</label>
+                    <input type="number" step="any" name="Nitrogen" placeholder="e.g. 90" 
+                           value="{{ request.form.get('Nitrogen', '') }}" required>
+                </div>
+                <div>
+                    <label>Phosphorus (P)</label>
+                    <input type="number" step="any" name="Phosporus" placeholder="e.g. 42" 
+                           value="{{ request.form.get('Phosporus', '') }}" required>
+                </div>
+                <div>
+                    <label>Potassium (K)</label>
+                    <input type="number" step="any" name="Potassium" placeholder="e.g. 43" 
+                           value="{{ request.form.get('Potassium', '') }}" required>
+                </div>
+                <div>
+                    <label>Rainfall (mm)</label>
+                    <input type="number" step="any" name="Rainfall" placeholder="e.g. 200" 
+                           value="{{ request.form.get('Rainfall', '') }}" required>
+                </div>
+            </div>
+
+            <br>
+
+            <div class="section-title">2. Farmer Profile (For Eligibility)</div>
+            <div class="form-grid">
+                <div>
+                    <label>Land Size (m²)</label>
+                    <input type="number" step="any" name="LandSize" id="schemeLand" 
+                           placeholder="e.g. 5000" 
+                           value="{{ request.form.get('LandSize', '') }}" required>
+                </div>
+                <div>
+                    <label>Annual Income (₹)</label>
+                    <input type="number" step="any" name="Income" id="schemeIncome" 
+                           placeholder="e.g. 150000" 
+                           value="{{ request.form.get('Income', '') }}" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-predict">Analyze Soil & Check Eligibility</button>
+        </form>
+    </div>
+
+    {% if result %}
+    <div class="card" id="result-section">
+        <div class="result-box">
+            
+            <h3>Recommended Crop:</h3>
+            <h2 class="crop-name">{{ result }}</h2>
+            {% if explanation %}
+            <p style="color: #ccc; max-width: 600px; margin: 0 auto;">{{ explanation }}</p>
+            {% endif %}
+
+            <div id="schemeResults"></div>
+
+            <a href="/profit-page?crop={{ result }}&land_size={{ request.form.get('LandSize', '') }}" class="btn-profit">
+                Calculate Profit for {{ result }} ➔
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+    const schemesData = [
+      {
+        "id": 1,
+        "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+        "description": "Income Support: ₹6000 per year. 100% DBT.",
+        "documents": "Aadhaar; Bank Passbook; Land Records (RoR); e-KYC",
+        "constraints": { "max_land_sqm": 5000, "max_income": 100000 },
+        "apply_link": "https://pmkisan.gov.in/"
+      },
+      {
+        "id": 2,
+        "scheme_name": "Kisan Credit Card (KCC) / Interest Subvention",
+        "description": "Credit Limit up to ₹5 Lakh @ 4% effective interest.",
+        "documents": "Land Documents; Aadhaar; PAN Card; Crop details",
+        "constraints": { "max_land_sqm": 11250, "max_income": 150000 },
+        "apply_link": "https://pmkisan.gov.in/Kcc/"
+      },
+      {
+        "id": 3,
+        "scheme_name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+        "description": "Risk Coverage: Crop failure due to weather/pests.",
+        "documents": "Sowing Certificate; LPC; Aadhaar; Bank details",
+        "constraints": { "max_land_sqm": 17500, "max_income": 200000 },
+        "apply_link": "https://pmfby.gov.in/"
+      },
+      {
+        "id": 4,
+        "scheme_name": "PM-KMY (Pension)",
+        "description": "Pension of ₹3000/month after age 60.",
+        "documents": "Aadhaar; Savings Bank Account; Age Proof",
+        "constraints": { "max_land_sqm": 23750, "max_income": 250000 },
+        "apply_link": "https://maandhan.in/"
+      },
+      {
+        "id": 5,
+        "scheme_name": "PM-KUSUM (Solar Pumps)",
+        "description": "60% Subsidy for Standalone Solar Pumps.",
+        "documents": "Land ownership proof; Aadhaar; Bank details",
+        "constraints": { "max_land_sqm": 30000, "max_income": 300000 },
+        "apply_link": "https://mnre.gov.in/solar/schemes/pm-kusum/"
+      },
+      {
+        "id": 6,
+        "scheme_name": "Agri Infra Fund (AIF)",
+        "description": "Interest Subvention: 3% p.a. on post-harvest loans.",
+        "documents": "DPR; KYC; Land/Site details",
+        "constraints": { "max_land_sqm": 36250, "max_income": 350000 },
+        "apply_link": "https://agriinfra.dac.gov.in/"
+      },
+      {
+        "id": 7,
+        "scheme_name": "Gujarat Tractor Subsidy (iKhedut)",
+        "description": "Financial Assistance for Tractor Purchase (40-50%).",
+        "documents": "7/12 & 8-A Land extracts; Aadhaar",
+        "constraints": { "max_land_sqm": 42500, "max_income": 400000 },
+        "apply_link": "https://ikhedut.gujarat.gov.in/"
+      },
+      {
+        "id": 8,
+        "scheme_name": "Kisan Parivahan Yojana",
+        "description": "Subsidy for Goods Carriage Vehicle.",
+        "documents": "Driving License; RC Book; Land Records",
+        "constraints": { "max_land_sqm": 48750, "max_income": 450000 },
+        "apply_link": "https://ikhedut.gujarat.gov.in/"
+      },
+      {
+        "id": 9,
+        "scheme_name": "Fertilizer Subsidy",
+        "description": "Subsidized Rates for DAP/NPK/Urea.",
+        "documents": "POS Machine Authentication",
+        "constraints": { "max_land_sqm": 55000, "max_income": 500000 },
+        "apply_link": "https://fert.nic.in/"
+      },
+      {
+        "id": 10,
+        "scheme_name": "ITC e-Choupal 4.0",
+        "description": "Direct Sale to ITC; Real-time Weather/Soil info.",
+        "documents": "Registration with local Sanchalak",
+        "constraints": { "max_land_sqm": 61250, "max_income": 550000 },
+        "apply_link": "https://www.itcportal.com/sustainability/echoupal.aspx"
+      },
+      {
+        "id": 11,
+        "scheme_name": "Bayer PLUS Rewards",
+        "description": "Cashback/Rewards on seed & chemical purchases.",
+        "documents": "Purchase Invoices",
+        "constraints": { "max_land_sqm": 67500, "max_income": 600000 },
+        "apply_link": "https://www.plusrewards.bayer.in/"
+      },
+      {
+        "id": 12,
+        "scheme_name": "Reliance Foundation BIJ",
+        "description": "Water Harvesting Structures & Nutrition Gardens.",
+        "documents": "Project proposal via FPO",
+        "constraints": { "max_land_sqm": 73750, "max_income": 650000 },
+        "apply_link": "https://www.reliancefoundation.org/rural-transformation/bij"
+      },
+      {
+        "id": 13,
+        "scheme_name": "DeHaat Services",
+        "description": "End-to-End: Seeds to Market; Credit; Insurance.",
+        "documents": "KYC on DeHaat App",
+        "constraints": { "max_land_sqm": 80000, "max_income": 700000 },
+        "apply_link": "https://agrevolution.in/"
+      },
+      {
+        "id": 14,
+        "scheme_name": "AgroStar Saathi",
+        "description": "Credit Line (₹50k - ₹3.5L); Pay-later options.",
+        "documents": "KYC documents for credit",
+        "constraints": { "max_land_sqm": 86250, "max_income": 750000 },
+        "apply_link": "https://www.agrostar.in/"
+      }
+    ];
+
+    function findBestScheme() {
+        const land = parseFloat(document.getElementById('schemeLand').value);
+        const income = parseFloat(document.getElementById('schemeIncome').value);
+        const resultsDiv = document.getElementById('schemeResults');
+
+        if (isNaN(land) || isNaN(income)) {
+            return;
+        }
+
+        resultsDiv.innerHTML = "<p style='text-align: center; color:#aaa;'>Analyzing eligibility...</p>";
+
+        try {
+            const schemes = schemesData;
+            
+            const sortedSchemes = [...schemes].sort((a, b) => {
+                const landGapA = Math.abs(land - a.constraints.max_land_sqm);
+                const incomeGapA = Math.abs(income - a.constraints.max_income);
+                const scoreA = (landGapA / a.constraints.max_land_sqm) + (incomeGapA / a.constraints.max_income);
+
+                const landGapB = Math.abs(land - b.constraints.max_land_sqm);
+                const incomeGapB = Math.abs(income - b.constraints.max_income);
+                const scoreB = (landGapB / b.constraints.max_land_sqm) + (incomeGapB / b.constraints.max_income);
+
+                return scoreA - scoreB;
+            });
+
+            const bestScheme = sortedSchemes[0];
+
+            if (bestScheme) {
+                const landDiff = (land - bestScheme.constraints.max_land_sqm).toFixed(1);
+                const incomeDiff = (income - bestScheme.constraints.max_income);
+
+                resultsDiv.innerHTML = `
+                    <div class="scheme-result-item">
+                        <div style="float:right; background:#2cff88; color:black; padding:2px 10px; border-radius:10px; font-size:0.8em; font-weight:bold;">Best Match</div>
+                        <h3>🏛️ ${bestScheme.scheme_name}</h3>
+                        <p>${bestScheme.description}</p>
+                        <hr style="border: 0; border-top: 1px solid rgba(52, 152, 219, 0.3);">
+                        <p style="color:#ddd;"><strong>Required Documents 📄:</strong></p>
+                        <p style="color:#aaa; font-size:0.95em;">${bestScheme.documents}</p>
+                        <hr style="border: 0; border-top: 1px solid rgba(52, 152, 219, 0.3);">
+                        <div style="font-size:0.9em; color:#aaa;">
+                            Match Analysis:
+                            <span style="display:block;">• Land Limit: ${bestScheme.constraints.max_land_sqm} m² (Diff: ${landDiff})</span>
+                            <span style="display:block;">• Income Limit: ₹${bestScheme.constraints.max_income} (Diff: ₹${incomeDiff})</span>
+                        </div>
+                        <br>
+                        <a href="${bestScheme.apply_link}" target="_blank">Apply Here &rarr;</a>
+                    </div>
+                `;
+            } else {
+                resultsDiv.innerHTML = "<p style='text-align: center;'>No suitable schemes found.</p>";
+            }
+
+        } catch (error) {
+            console.error("Error:", error);
+            resultsDiv.innerHTML = "<p style='text-align: center; color: red;'>Error processing scheme data.</p>";
+        }
+    }
+
+    // --- AUTO-RUN ON PAGE LOAD (VS CODE FRIENDLY) ---
+    // If result exists, we get the crop name string. If not, we get an empty string.
+    const recommendedCrop = "{{ result if result else '' }}";
+
+    window.onload = function() {
+        if (recommendedCrop.trim() !== "") {
+            findBestScheme();
+            
+            var el = document.getElementById("result-section");
+            if(el) el.scrollIntoView({ behavior: "smooth" });
+        }
+    };
+</script>
+
+</body>
+</html>

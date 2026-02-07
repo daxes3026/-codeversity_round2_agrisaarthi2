@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Profit Calculation</title>
+
+<style>
+body {
+    margin:0;
+    font-family:Arial;
+    background:#0f2027;
+    color:white;
+}
+
+.container {
+    width:800px;
+    margin:auto;
+    padding:30px;
+}
+
+.card {
+    background:#1b2b34;
+    padding:20px;
+    border-radius:10px;
+    margin-top:20px;
+}
+
+/* New style for the Cost Box */
+.cost-box {
+    border: 1px solid #2cff88;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    background: rgba(44, 255, 136, 0.05);
+}
+
+.cost-box legend {
+    color: #2cff88;
+    font-weight: bold;
+    padding: 0 10px;
+}
+
+input, button {
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:6px;
+    box-sizing: border-box; 
+}
+
+button {
+    background:#2cff88;
+    color:black;
+    font-weight:bold;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+button:hover {
+    background:#23cc6d;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Profit Calculation</h1>
+
+<div class="card">
+<h3>Selected Crop: {{ crop }}</h3>
+
+<form action="/profit" method="post">
+
+    <input type="hidden" name="crop" value="{{ crop }}">
+
+    <label>Land & Market Details:</label>
+    <input name="land_size" placeholder="Total Land Size (m²)" required type="number" step="any">
+    <input name="market_price" placeholder="Crop Price (₹ per kg)" required type="number" step="any">
+
+    <fieldset class="cost-box">
+        <legend>Expenses (Total Bills)</legend>
+        
+        <input name="fertilizer_cost" placeholder="Total Fertilizer Cost (₹)" required type="number" step="any">
+        <input name="electricity_cost" placeholder="Total Electricity Cost (₹)" required type="number" step="any">
+        <input name="labour_cost" placeholder="Total Labour Cost (₹)" required type="number" step="any">
+        <input name="misc_cost" placeholder="Total Misc. Cost (₹)" required type="number" step="any">
+    </fieldset>
+
+    <button type="submit">Calculate Net Profit</button>
+
+</form>
+</div>
+
+{% if net_profit is defined %}
+<div class="card">
+    <h3>Result</h3>
+    <p><strong>Expected Yield:</strong> {{ total_yield }} kg</p>
+    <p><strong>Total Revenue:</strong> ₹ {{ revenue }}</p>
+    <p><strong>Total Expenses:</strong> ₹ {{ total_cost }}</p>
+    <hr style="border-color: #555;">
+    <h2 style="color: #2cff88;">Net Profit: ₹ {{ net_profit }}</h2>
+</div>
+{% endif %}
+
+</div>
+
+</body>
+</html>
